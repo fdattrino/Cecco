@@ -1,0 +1,18 @@
+{
+  "name": "events-dashboard-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend scaffold for the Events Dashboard project.",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "node -e \"console.log('Frontend scaffold ready. Framework setup will come in a later phase.')\"",
+    "start": "node -e \"console.log('Frontend scaffold ready. Framework setup will come in a later phase.')\""
+  },
+  "keywords": [
+    "events",
+    "dashboard",
+    "frontend"
+  ],
+  "author": "",
+  "license": "UNLICENSED"
+}

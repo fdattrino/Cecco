@@ -1,0 +1,23 @@
+{
+  "name": "events-dashboard-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend scaffold for the Events Dashboard project.",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "events",
+    "dashboard",
+    "backend"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}
