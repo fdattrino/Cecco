@@ -3,12 +3,14 @@ const apiKeyAuth = require("../middleware/apiKeyAuth");
 
 const {
   listEvents,
-  addEvent
+  addEvent,
+  removeEvent
 } = require("../controllers/eventsController");
 
 const router = express.Router();
 
 router.get("/api/events", listEvents);
 router.post("/api/events", apiKeyAuth, addEvent);
+router.delete("/api/events/:id", apiKeyAuth, removeEvent);
 
 module.exports = router;

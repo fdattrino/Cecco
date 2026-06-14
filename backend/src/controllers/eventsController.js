@@ -1,6 +1,7 @@
 const {
   getAllEvents,
-  createEvent
+  createEvent,
+  deleteEvent
 } = require("../services/eventsService");
 
 function isNonEmptyString(value) {
@@ -46,13 +47,19 @@ function validateEventPayload(payload) {
   return null;
 }
 
-function listEvents(req, res) {
-  res.status(200).json({
-    events: getAllEvents()
-  });
+async function listEvents(req, res, next) {
+  try {
+    const events = await getAllEvents();
+
+    return res.status(200).json({
+      events
+    });
+  } catch (error) {
+    return next(error);
+  }
 }
 
-function addEvent(req, res, next) {
+async function addEvent(req, res, next) {
   const payload = req.body;
   const validationError = validateEventPayload(payload);
 
@@ -62,20 +69,36 @@ function addEvent(req, res, next) {
     return next(error);
   }
 
-  const event = createEvent({
-    channel: payload.channel.trim(),
-    title: payload.title.trim(),
-    description: payload.description,
-    emoji: payload.emoji,
-    tags: payload.tags
-  });
+  try {
+    const event = await createEvent({
+      channel: payload.channel.trim(),
+      title: payload.title.trim(),
+      description: payload.description,
+      emoji: payload.emoji,
+      tags: payload.tags
+    });
 
-  return res.status(201).json({
-    event
-  });
+    return res.status(201).json({
+      event
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+async function removeEvent(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+
+    await deleteEvent(id);
+
+    return res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
 }
 
 module.exports = {
   listEvents,
-  addEvent
+  addEvent,
+  removeEvent
 };
