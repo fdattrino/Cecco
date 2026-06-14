@@ -103,6 +103,14 @@ function groupEventsByDay(events) {
   });
 }
 
+function isSameLocalDay(leftDate, rightDate) {
+  return (
+    leftDate.getFullYear() === rightDate.getFullYear() &&
+    leftDate.getMonth() === rightDate.getMonth() &&
+    leftDate.getDate() === rightDate.getDate()
+  );
+}
+
 function matchesSearch(event, searchTerm) {
   if (!searchTerm) {
     return true;
@@ -196,6 +204,14 @@ function EventsPage() {
     return matchesChannel && matchesSearch(event, searchTerm);
   });
   const activityChartData = groupEventsByDay(events);
+  const today = new Date();
+  const eventsToday = events.filter((event) => {
+    const createdAt = new Date(event.createdAt);
+
+    return !Number.isNaN(createdAt.getTime()) && isSameLocalDay(createdAt, today);
+  }).length;
+  const activeChannels = channelOptions.length;
+  const latestEventTitle = events[0]?.title?.trim() || "No events yet";
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -400,6 +416,28 @@ function EventsPage() {
           <div className="events-section__header">
             <h2>Events</h2>
             <p>{visibleEvents.length} visible</p>
+          </div>
+
+          <div className="kpi-grid" aria-label="Events summary">
+            <article className="kpi-card">
+              <p className="kpi-card__label">Total events</p>
+              <p className="kpi-card__value">{events.length}</p>
+            </article>
+
+            <article className="kpi-card">
+              <p className="kpi-card__label">Events today</p>
+              <p className="kpi-card__value">{eventsToday}</p>
+            </article>
+
+            <article className="kpi-card">
+              <p className="kpi-card__label">Active channels</p>
+              <p className="kpi-card__value">{activeChannels}</p>
+            </article>
+
+            <article className="kpi-card">
+              <p className="kpi-card__label">Latest event title</p>
+              <p className="kpi-card__value kpi-card__value--title">{latestEventTitle}</p>
+            </article>
           </div>
 
           <div className="events-overview">
