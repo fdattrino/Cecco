@@ -1,4 +1,13 @@
 import { useEffect, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 import { createEvent, deleteEvent, fetchEvents } from "../services/eventsApi";
 
 const INITIAL_FORM_STATE = {
@@ -50,6 +59,48 @@ function renderTags(tags) {
       ))}
     </div>
   );
+}
+
+function formatDayLabel(value) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric"
+  }).format(value);
+}
+
+function groupEventsByDay(events) {
+  const groupedEvents = events.reduce((days, event) => {
+    const createdAt = new Date(event.createdAt);
+
+    if (Number.isNaN(createdAt.getTime())) {
+      return days;
+    }
+
+    const dayKey = [
+      createdAt.getFullYear(),
+      String(createdAt.getMonth() + 1).padStart(2, "0"),
+      String(createdAt.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const currentDay = days.get(dayKey);
+
+    if (currentDay) {
+      currentDay.total += 1;
+      return days;
+    }
+
+    days.set(dayKey, {
+      dayKey,
+      dayLabel: formatDayLabel(createdAt),
+      total: 1
+    });
+
+    return days;
+  }, new Map());
+
+  return Array.from(groupedEvents.values()).sort((left, right) => {
+    return left.dayKey.localeCompare(right.dayKey);
+  });
 }
 
 function matchesSearch(event, searchTerm) {
@@ -144,6 +195,7 @@ function EventsPage() {
 
     return matchesChannel && matchesSearch(event, searchTerm);
   });
+  const activityChartData = groupEventsByDay(events);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -350,33 +402,85 @@ function EventsPage() {
             <p>{visibleEvents.length} visible</p>
           </div>
 
-          <div className="events-filters">
-            <label className="form-field">
-              <span className="form-field__label">Search</span>
-              <input
-                className="form-field__input"
-                type="search"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search title, description, or tags"
-              />
-            </label>
+          <div className="events-overview">
+            <div className="events-filters">
+              <label className="form-field">
+                <span className="form-field__label">Search</span>
+                <input
+                  className="form-field__input"
+                  type="search"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Search title, description, or tags"
+                />
+              </label>
 
-            <label className="form-field">
-              <span className="form-field__label">Channel</span>
-              <select
-                className="form-field__input"
-                value={selectedChannel}
-                onChange={(event) => setSelectedChannel(event.target.value)}
-              >
-                <option value={ALL_CHANNELS_VALUE}>All channels</option>
-                {channelOptions.map((channel) => (
-                  <option key={channel} value={channel}>
-                    {channel}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="form-field">
+                <span className="form-field__label">Channel</span>
+                <select
+                  className="form-field__input"
+                  value={selectedChannel}
+                  onChange={(event) => setSelectedChannel(event.target.value)}
+                >
+                  <option value={ALL_CHANNELS_VALUE}>All channels</option>
+                  {channelOptions.map((channel) => (
+                    <option key={channel} value={channel}>
+                      {channel}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <section className="activity-card" aria-labelledby="activity-chart-title">
+              <div className="activity-card__header">
+                <div>
+                  <p className="activity-card__eyebrow">Activity</p>
+                  <h3 id="activity-chart-title" className="activity-card__title">
+                    Events per day
+                  </h3>
+                </div>
+                <p className="activity-card__meta">{events.length} total events</p>
+              </div>
+
+              {activityChartData.length === 0 ? (
+                <p className="activity-card__empty">Event activity will appear here once dates are available.</p>
+              ) : (
+                <div className="activity-card__chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={activityChartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                      <CartesianGrid stroke="rgba(23, 32, 51, 0.08)" vertical={false} />
+                      <XAxis
+                        dataKey="dayLabel"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "#6f7a8d", fontSize: 12 }}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "#6f7a8d", fontSize: 12 }}
+                      />
+                      <Tooltip
+                        cursor={{ fill: "rgba(201, 122, 54, 0.08)" }}
+                        contentStyle={{
+                          border: "1px solid rgba(23, 32, 51, 0.08)",
+                          borderRadius: "16px",
+                          boxShadow: "0 16px 36px rgba(33, 41, 58, 0.12)"
+                        }}
+                      />
+                      <Bar
+                        dataKey="total"
+                        name="Events"
+                        fill="#c97a36"
+                        radius={[10, 10, 4, 4]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </section>
           </div>
 
           {deleteError ? (

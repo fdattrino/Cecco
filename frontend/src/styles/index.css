@@ -163,16 +163,67 @@ code {
   color: #576175;
 }
 
+.events-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
 .events-filters {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
   gap: 16px;
-  margin-bottom: 18px;
   padding: 20px;
   border: 1px solid rgba(23, 32, 51, 0.1);
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 18px 50px rgba(33, 41, 58, 0.08);
+}
+
+.activity-card {
+  padding: 20px;
+  border: 1px solid rgba(23, 32, 51, 0.1);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 50px rgba(33, 41, 58, 0.08);
+}
+
+.activity-card__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.activity-card__eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #965a22;
+}
+
+.activity-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.activity-card__meta {
+  margin: 0;
+  color: #576175;
+  text-align: right;
+}
+
+.activity-card__chart {
+  height: 240px;
+}
+
+.activity-card__empty {
+  margin: 0;
+  color: #576175;
 }
 
 .event-form {
@@ -424,11 +475,13 @@ code {
 
   .composer-card__header,
   .event-form__footer,
-  .events-section__header {
+  .events-section__header,
+  .activity-card__header {
     align-items: start;
     flex-direction: column;
   }
 
+  .events-overview,
   .event-form {
     grid-template-columns: 1fr;
   }
