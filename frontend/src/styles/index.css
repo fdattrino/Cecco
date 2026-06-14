@@ -163,6 +163,18 @@ code {
   color: #576175;
 }
 
+.events-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 20px;
+  border: 1px solid rgba(23, 32, 51, 0.1);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 50px rgba(33, 41, 58, 0.08);
+}
+
 .event-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -418,6 +430,10 @@ code {
   }
 
   .event-form {
+    grid-template-columns: 1fr;
+  }
+
+  .events-filters {
     grid-template-columns: 1fr;
   }
 

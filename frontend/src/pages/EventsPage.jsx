@@ -8,6 +8,7 @@ const INITIAL_FORM_STATE = {
   emoji: "",
   tags: ""
 };
+const ALL_CHANNELS_VALUE = "all";
 
 function formatDate(value) {
   const date = new Date(value);
@@ -51,9 +52,33 @@ function renderTags(tags) {
   );
 }
 
+function matchesSearch(event, searchTerm) {
+  if (!searchTerm) {
+    return true;
+  }
+
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
+  if (!normalizedSearchTerm) {
+    return true;
+  }
+
+  const searchableValues = [
+    event.title,
+    event.description,
+    Array.isArray(event.tags) ? event.tags.join(" ") : ""
+  ];
+
+  return searchableValues.some((value) => {
+    return typeof value === "string" && value.toLowerCase().includes(normalizedSearchTerm);
+  });
+}
+
 function EventsPage() {
   const [events, setEvents] = useState([]);
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedChannel, setSelectedChannel] = useState(ALL_CHANNELS_VALUE);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [deletingEventId, setDeletingEventId] = useState("");
@@ -104,6 +129,21 @@ function EventsPage() {
     const responseEvents = await fetchEvents();
     setEvents(sortEventsNewestFirst(responseEvents));
   }
+
+  const channelOptions = Array.from(
+    new Set(
+      events
+        .map((event) => event.channel)
+        .filter((channel) => typeof channel === "string" && channel.trim() !== "")
+    )
+  ).sort((left, right) => left.localeCompare(right));
+
+  const visibleEvents = events.filter((event) => {
+    const matchesChannel =
+      selectedChannel === ALL_CHANNELS_VALUE || event.channel === selectedChannel;
+
+    return matchesChannel && matchesSearch(event, searchTerm);
+  });
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -307,7 +347,36 @@ function EventsPage() {
         <section className="events-section">
           <div className="events-section__header">
             <h2>Events</h2>
-            <p>{events.length} loaded</p>
+            <p>{visibleEvents.length} visible</p>
+          </div>
+
+          <div className="events-filters">
+            <label className="form-field">
+              <span className="form-field__label">Search</span>
+              <input
+                className="form-field__input"
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search title, description, or tags"
+              />
+            </label>
+
+            <label className="form-field">
+              <span className="form-field__label">Channel</span>
+              <select
+                className="form-field__input"
+                value={selectedChannel}
+                onChange={(event) => setSelectedChannel(event.target.value)}
+              >
+                <option value={ALL_CHANNELS_VALUE}>All channels</option>
+                {channelOptions.map((channel) => (
+                  <option key={channel} value={channel}>
+                    {channel}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           {deleteError ? (
@@ -324,9 +393,16 @@ function EventsPage() {
                 The API returned an empty events list.
               </p>
             </section>
+          ) : visibleEvents.length === 0 ? (
+            <section className="status-panel" aria-live="polite">
+              <p className="status-panel__title">No matching events</p>
+              <p className="status-panel__copy">
+                Try a different search term or switch the channel filter back to All channels.
+              </p>
+            </section>
           ) : (
             <div className="events-grid">
-              {events.map((event) => (
+              {visibleEvents.map((event) => (
                 <article key={event.id} className="event-card">
                   <div className="event-card__header">
                     <div>
