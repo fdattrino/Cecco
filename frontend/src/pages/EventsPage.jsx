@@ -134,6 +134,7 @@ function matchesSearch(event, searchTerm) {
 }
 
 function EventsPage() {
+  const POLLING_INTERVAL_MS = 5000;
   const [events, setEvents] = useState([]);
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
   const [searchTerm, setSearchTerm] = useState("");
@@ -178,9 +179,13 @@ function EventsPage() {
     }
 
     loadEvents();
+    const pollingIntervalId = window.setInterval(() => {
+      loadEvents(false);
+    }, POLLING_INTERVAL_MS);
 
     return () => {
       isActive = false;
+      window.clearInterval(pollingIntervalId);
     };
   }, []);
 
